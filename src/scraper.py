@@ -5,6 +5,7 @@ import re
 import time
 import random
 import hashlib
+import urllib3
 from typing import List, Dict, Optional, Tuple, Generator
 from datetime import datetime
 from dataclasses import dataclass
@@ -17,6 +18,9 @@ from fake_useragent import UserAgent
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 from rich.panel import Panel
+
+# Suppress SSL warnings when using Bright Data proxy
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 from .proxy_manager import ProxyManager, get_marketplace_url, get_product_url, MARKETPLACES
 from .detection_handler import DetectionHandler, DetectionType
@@ -156,7 +160,8 @@ class AmazonReviewScraper:
                 headers=headers,
                 proxies=proxy,
                 timeout=self.config.scraper_settings.page_load_timeout,
-                allow_redirects=True
+                allow_redirects=True,
+                verify=False  # Bright Data uses self-signed certificates
             )
 
             if self.proxy_manager:

@@ -133,6 +133,10 @@ class ProxyManager:
     def test_proxy(self) -> bool:
         """Test if proxy is working"""
         import requests
+        import urllib3
+
+        # Suppress SSL warnings for proxy test
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
         if not self.config.is_configured:
             console.print("[yellow]Proxy not configured - testing without proxy[/yellow]")
@@ -140,21 +144,28 @@ class ProxyManager:
 
         try:
             proxy = self.get_proxy()
+            console.print(f"[dim]Testing proxy: {self.config.host}:{self.config.port}[/dim]")
+
+            # Use Bright Data's test endpoint
             response = requests.get(
-                'https://lumtest.com/myip.json',
+                'https://geo.brdtest.com/welcome.txt?product=resi&method=native',
                 proxies=proxy,
-                timeout=30
+                timeout=30,
+                verify=False  # Bright Data uses self-signed certs
             )
 
             if response.status_code == 200:
-                data = response.json()
-                console.print(f"[green]✓ Proxy working! IP: {data.get('ip', 'unknown')}[/green]")
-                console.print(f"[dim]  Country: {data.get('country', 'unknown')}[/dim]")
+                console.print(f"[green]✓ Proxy working![/green]")
+                console.print(f"[dim]  Response: {response.text[:100]}[/dim]")
                 return True
             else:
                 console.print(f"[red]✗ Proxy test failed: Status {response.status_code}[/red]")
                 return False
 
+        except requests.exceptions.ProxyError as e:
+            console.print(f"[red]✗ Proxy connection failed - check credentials[/red]")
+            console.print(f"[dim]  Error: {e}[/dim]")
+            return False
         except Exception as e:
             console.print(f"[red]✗ Proxy test failed: {e}[/red]")
             return False
