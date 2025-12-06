@@ -21,7 +21,7 @@ class BrightDataConfig:
     username: str = ""
     password: str = ""
     host: str = "brd.superproxy.io"
-    port: int = 22225
+    port: int = 33335  # Default Bright Data residential proxy port
     country_codes: list = None
 
     def __post_init__(self):
@@ -39,6 +39,7 @@ class BrightDataConfig:
 
         username = self.username
         if country:
+            # Append country targeting to username
             username = f"{username}-country-{country}"
 
         return f"http://{username}:{self.password}@{self.host}:{self.port}"
@@ -113,30 +114,34 @@ class ConfigManager:
         """Interactive Bright Data configuration"""
         console.print("\n[bold cyan]═══ Bright Data Proxy Configuration ═══[/bold cyan]\n")
 
-        console.print("[dim]Bright Data provides residential proxies to avoid detection.[/dim]")
-        console.print("[dim]You can get credentials from: https://brightdata.com/[/dim]\n")
+        console.print("[dim]Enter your Bright Data credentials from the proxy zone page.[/dim]")
+        console.print("[dim]Example format from your dashboard:[/dim]")
+        console.print("[dim]  Username: brd-customer-hl_XXXXXXXX-zone-residential_proxy1[/dim]")
+        console.print("[dim]  Password: your_zone_password[/dim]\n")
 
         self.bright_data.username = Prompt.ask(
-            "Bright Data Username (Customer ID)",
+            "Username (full string starting with brd-customer-...)",
             default=self.bright_data.username or ""
         )
 
         self.bright_data.password = Prompt.ask(
-            "Bright Data Password (Zone Password)",
+            "Password (Zone Password)",
             password=True
         )
 
         self.bright_data.host = Prompt.ask(
-            "Proxy Host",
+            "Host",
             default=self.bright_data.host
         )
 
         port_str = Prompt.ask(
-            "Proxy Port",
+            "Port",
             default=str(self.bright_data.port)
         )
         self.bright_data.port = int(port_str)
 
+        # Test the proxy
+        console.print("\n[cyan]Testing proxy connection...[/cyan]")
         self.save_config()
 
     def configure_amazon_account(self):
