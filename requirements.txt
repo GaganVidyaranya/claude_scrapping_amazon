@@ -1,0 +1,28 @@
+# Amazon Review Scraper - Dependencies
+
+# HTTP and Web Scraping
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+cloudscraper>=1.2.71
+
+# Browser Automation (for captcha handling)
+playwright>=1.40.0
+
+# CLI Interface
+rich>=13.7.0
+questionary>=2.0.0
+
+# Data Processing
+pandas>=2.0.0
+
+# Configuration
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+
+# Utilities
+fake-useragent>=1.4.0
+tenacity>=8.2.0
+
+# Date/Time handling
+python-dateutil>=2.8.2
