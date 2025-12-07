@@ -1,0 +1,3 @@
+# Keep this directory in git
+# Note: settings.json will be created when you configure the app
+# Do not commit settings.json as it contains credentials
